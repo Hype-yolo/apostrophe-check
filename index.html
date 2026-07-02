@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>撇号自测 · 你被 Claude 标记了吗</title>
+<title>Claude 环境体检 · 你被标记了吗</title>
 <style>
   :root{
     --bg:#0A0C10; --panel:#12161E; --panel2:#0D1119; --line:#222A36; --line2:#1A212B;
     --ink:#E9EEF5; --dim:#8A94A6; --faint:#5B6474;
-    --amber:#F0883E; --green:#3FB950; --red:#FF5C57; --blue:#58A6FF;
+    --amber:#F0883E; --green:#3FB950; --red:#FF5C57; --blue:#58A6FF; --yellow:#E3B341;
     --mono: ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
     --sans: -apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC','Segoe UI',sans-serif;
   }
@@ -22,62 +22,59 @@
       repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.010) 3px 4px);
   }
   .wrap{max-width:720px; margin:0 auto; padding:48px 22px 90px}
-  /* ---- header ---- */
   .kicker{font-family:var(--mono); font-size:12px; letter-spacing:.32em; color:var(--amber);
     display:flex; align-items:center; gap:10px; opacity:0; animation:up .6s .05s forwards}
   .kicker::before{content:""; width:26px; height:2px; background:var(--amber); display:inline-block}
-  h1{font-size:40px; line-height:1.15; font-weight:800; letter-spacing:-.01em; margin:14px 0 10px;
+  h1{font-size:38px; line-height:1.15; font-weight:800; letter-spacing:-.01em; margin:14px 0 10px;
     opacity:0; animation:up .6s .12s forwards}
   h1 .q{color:var(--amber)}
-  .sub{color:var(--dim); font-size:15.5px; max-width:560px; opacity:0; animation:up .6s .2s forwards}
+  .sub{color:var(--dim); font-size:15.5px; max-width:580px; opacity:0; animation:up .6s .2s forwards}
   .badges{display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; opacity:0; animation:up .6s .28s forwards}
   .pill{font-family:var(--mono); font-size:11.5px; color:var(--dim); border:1px solid var(--line);
     padding:5px 11px; border-radius:999px; background:var(--panel2)}
   .pill b{color:var(--green); font-weight:600}
-  /* ---- panels ---- */
   .panel{background:var(--panel); border:1px solid var(--line); border-radius:16px;
     padding:22px; margin-top:18px; opacity:0; animation:up .6s forwards}
-  .panel.s1{animation-delay:.34s} .panel.s2{animation-delay:.42s}
-  .panel.s3{animation-delay:.5s} .panel.s4{animation-delay:.58s}
+  .panel.s1{animation-delay:.34s} .panel.s2{animation-delay:.42s} .panel.s3{animation-delay:.5s}
   .step{display:flex; align-items:baseline; gap:10px; margin-bottom:16px}
   .num{font-family:var(--mono); font-size:12px; color:var(--bg); background:var(--amber);
     width:22px; height:22px; border-radius:6px; display:grid; place-items:center; font-weight:700; flex:none}
   .step h2{font-size:16.5px; font-weight:700}
   .step .hint{color:var(--faint); font-size:12.5px; font-family:var(--mono); margin-left:auto}
-  /* readout */
-  .readout{font-family:var(--mono); background:var(--panel2); border:1px solid var(--line2);
-    border-radius:10px; padding:13px 15px; display:flex; align-items:center; justify-content:space-between; gap:12px}
-  .readout .k{color:var(--dim); font-size:13px}
-  .readout .v{font-size:14.5px; font-weight:600}
-  .tag{font-family:var(--mono); font-size:11.5px; padding:3px 9px; border-radius:6px; font-weight:600}
-  .tag.no{color:var(--green); background:rgba(63,185,80,.12); border:1px solid rgba(63,185,80,.3)}
-  .tag.yes{color:var(--red); background:rgba(255,92,87,.12); border:1px solid rgba(255,92,87,.3)}
+  /* auto readout grid */
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .metric{background:var(--panel2); border:1px solid var(--line2); border-radius:10px; padding:12px 13px}
+  .metric .mk{font-size:12px; color:var(--dim); margin-bottom:5px; display:flex; justify-content:space-between; gap:8px}
+  .metric .mv{font-family:var(--mono); font-size:13.5px; font-weight:600; word-break:break-all}
+  .dotr{width:8px;height:8px;border-radius:50%;flex:none;margin-top:5px}
+  .dotr.g{background:var(--green)} .dotr.y{background:var(--yellow)} .dotr.r{background:var(--red)} .dotr.n{background:var(--faint)}
+  .mtag{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:5px;font-weight:600}
+  .mtag.g{color:var(--green);background:rgba(63,185,80,.12)} .mtag.y{color:var(--yellow);background:rgba(227,179,65,.12)}
+  .mtag.r{color:var(--red);background:rgba(255,92,87,.12)} .mtag.n{color:var(--faint);background:rgba(91,100,116,.12)}
   /* choice */
   .choices{display:grid; grid-template-columns:1fr 1fr; gap:12px}
   .choice{cursor:pointer; border:1.5px solid var(--line); border-radius:12px; padding:16px; background:var(--panel2);
     transition:border-color .18s, background .18s, transform .1s; position:relative}
-  .choice:hover{border-color:#39424f}
-  .choice:active{transform:scale(.99)}
+  .choice:hover{border-color:#39424f} .choice:active{transform:scale(.99)}
   .choice.on{border-color:var(--amber); background:rgba(240,136,62,.07)}
   .choice .ct{font-weight:700; font-size:15px; margin-bottom:4px}
   .choice .cd{color:var(--dim); font-size:12.5px; font-family:var(--mono)}
   .choice .dot{position:absolute; top:14px; right:14px; width:14px; height:14px; border-radius:50%;
     border:2px solid var(--line); transition:.18s}
   .choice.on .dot{border-color:var(--amber); background:var(--amber); box-shadow:0 0 0 3px rgba(240,136,62,.18)}
-  .urlbox{margin-top:12px; overflow:hidden; max-height:0; opacity:0; transition:max-height .3s, opacity .3s, margin .3s}
+  .urlbox{margin-top:12px; overflow:hidden; max-height:0; opacity:0; transition:max-height .3s, opacity .3s}
   .urlbox.show{max-height:120px; opacity:1}
   .urlbox label{display:block; font-size:12.5px; color:var(--dim); margin-bottom:7px}
   .urlbox input{width:100%; font-family:var(--mono); font-size:14px; color:var(--ink); background:var(--bg);
     border:1px solid var(--line); border-radius:9px; padding:11px 13px; outline:none}
   .urlbox input:focus{border-color:var(--amber)}
   .urlbox .eg{font-family:var(--mono); font-size:11.5px; color:var(--faint); margin-top:7px}
-  /* run button */
   .run{width:100%; margin-top:18px; font-family:var(--mono); font-size:14.5px; font-weight:700; letter-spacing:.04em;
     color:var(--bg); background:var(--amber); border:none; border-radius:12px; padding:15px; cursor:pointer;
-    transition:filter .15s, transform .1s; opacity:0; animation:up .6s .64s forwards}
+    transition:filter .15s, transform .1s; opacity:0; animation:up .6s .58s forwards}
   .run:hover{filter:brightness(1.08)} .run:active{transform:scale(.99)}
   .run:disabled{background:var(--line); color:var(--faint); cursor:not-allowed}
-  /* ---- result ---- */
+  /* result */
   #result{margin-top:20px}
   .rcard{border-radius:16px; border:1px solid var(--line); overflow:hidden; opacity:0; transform:translateY(14px);
     transition:opacity .5s, transform .5s}
@@ -89,24 +86,23 @@
   .rbody{padding:4px 24px 24px}
   .rline{color:var(--dim); font-size:14.5px; margin-bottom:18px}
   .rline b{color:var(--ink)}
-  /* the emitted line */
   .emit{font-family:var(--mono); background:var(--bg); border:1px dashed var(--line); border-radius:10px;
-    padding:15px 16px; font-size:16px; letter-spacing:.01em; word-break:break-all}
+    padding:15px 16px; font-size:16px; word-break:break-all}
   .emit .hl{color:var(--amber); font-weight:700; padding:0 1px}
-  .emit .cap{display:block; color:var(--faint); font-size:11.5px; margin-top:8px; letter-spacing:0}
-  /* signal lamps */
-  .lamps{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:16px}
-  .lamp{border:1px solid var(--line2); border-radius:10px; padding:12px; background:var(--panel2); text-align:center}
-  .lamp .ln{font-size:12px; color:var(--dim); margin-bottom:8px; font-family:var(--sans)}
-  .lamp .lv{font-family:var(--mono); font-size:13px; font-weight:700}
-  .lamp.hit{border-color:rgba(255,92,87,.35); background:rgba(255,92,87,.07)} .lamp.hit .lv{color:var(--red)}
-  .lamp.safe .lv{color:var(--green)} .lamp.na .lv{color:var(--faint)}
-  /* advice */
+  .emit .cap{display:block; color:var(--faint); font-size:11.5px; margin-top:8px}
+  /* score bars */
+  .scores{margin-top:18px; display:grid; gap:14px}
+  .score .sh{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px}
+  .score .sn{font-size:13.5px; font-weight:600}
+  .score .sv{font-family:var(--mono); font-size:13px; font-weight:700}
+  .bar{height:9px; border-radius:6px; background:var(--panel2); border:1px solid var(--line2); overflow:hidden}
+  .bar>i{display:block; height:100%; width:0; border-radius:6px; transition:width .8s cubic-bezier(.2,.7,.2,1)}
+  .score .sd{font-size:12px; color:var(--faint); margin-top:5px}
   .advice{margin-top:18px; border-left:3px solid var(--amber); padding:12px 0 12px 16px; background:linear-gradient(90deg,rgba(240,136,62,.06),transparent)}
   .advice.ok{border-color:var(--green); background:linear-gradient(90deg,rgba(63,185,80,.06),transparent)}
   .advice .at{font-weight:700; font-size:14px; margin-bottom:4px}
   .advice .ad{color:var(--dim); font-size:13.5px}
-  /* details blocks */
+  /* details */
   .disc{margin-top:16px; border:1px solid var(--line); border-radius:12px; background:var(--panel); overflow:hidden}
   .disc summary{cursor:pointer; padding:15px 18px; font-weight:600; font-size:14.5px; list-style:none;
     display:flex; align-items:center; justify-content:space-between; user-select:none}
@@ -124,7 +120,6 @@
   .four{display:flex; gap:18px; margin:10px 0 4px; flex-wrap:wrap}
   .four div{font-family:var(--mono); font-size:12.5px; color:var(--dim)}
   .four b{color:var(--ink); font-size:16px}
-  /* footer */
   footer{margin-top:34px; color:var(--faint); font-size:12px; font-family:var(--mono); text-align:center; line-height:1.9}
   footer .priv{color:var(--green)}
   a{color:var(--amber); text-decoration:none} a:hover{text-decoration:underline}
@@ -133,225 +128,302 @@
   .scanning{position:relative; overflow:hidden}
   .scanning::after{content:""; position:absolute; top:0; bottom:0; width:30%; left:-30%;
     background:linear-gradient(90deg,transparent,rgba(240,136,62,.25),transparent); animation:scan .7s linear}
-  @media(max-width:560px){ h1{font-size:31px} .choices{grid-template-columns:1fr} .lamps{grid-template-columns:1fr} .wrap{padding:34px 16px 70px} }
+  @media(max-width:560px){ h1{font-size:29px} .choices,.grid{grid-template-columns:1fr} .wrap{padding:34px 16px 70px} }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="kicker">APOSTROPHE&nbsp;CHECK · 本地取证自测</div>
+  <div class="kicker">CLAUDE&nbsp;ENV&nbsp;CHECK · 本地取证体检</div>
   <h1>你被 Claude <span class="q">标记</span>了吗？</h1>
-  <p class="sub">Claude Code 会用一个"看不见的撇号"，给带中国特征的中转请求打隐写标记。30 秒测出<b style="color:var(--ink)">你这台机器会被打成哪种撇号</b>。</p>
+  <p class="sub">一次扫出你这台机器有哪些"会露馅或会被 Claude Code 标记"的信号:撇号隐写标记 + 时区/语言/字体/Emoji/WebRTC 指纹。<b style="color:var(--ink)">全程本地计算,不发一个请求。</b></p>
   <div class="badges">
-    <span class="pill"><b>●</b> 全程本地计算</span>
     <span class="pill"><b>●</b> 零联网 · 不发送任何数据</span>
-    <span class="pill">规则来自逆向 v2.1.162</span>
+    <span class="pill">规则逆向自 Claude Code v2.1.162</span>
+    <span class="pill"><a href="https://github.com/Hype-yolo/apostrophe-check" style="color:var(--dim)">开源可审计 ↗</a></span>
   </div>
 
-  <!-- Step 1: timezone -->
+  <!-- Step 1: auto environment scan -->
   <div class="panel s1">
-    <div class="step"><span class="num">1</span><h2>系统时区（自动检测）</h2><span class="hint">浏览器可读</span></div>
-    <div class="readout">
-      <span class="k">你的时区 <span id="tzName" style="color:var(--ink)">…</span></span>
-      <span id="tzTag" class="tag no">检测中…</span>
-    </div>
+    <div class="step"><span class="num">1</span><h2>环境自动读数</h2><span class="hint">全部本地 · 零联网</span></div>
+    <div class="grid" id="envGrid"><!-- filled by JS --></div>
   </div>
 
   <!-- Step 2: endpoint -->
   <div class="panel s2">
-    <div class="step"><span class="num">2</span><h2>你的接入方式</h2><span class="hint">需你确认 · 浏览器读不到</span></div>
+    <div class="step"><span class="num">2</span><h2>你的 Claude 接入方式</h2><span class="hint">需你确认 · 浏览器读不到</span></div>
     <div class="choices">
       <div class="choice" id="cOfficial" onclick="pick('official')">
-        <div class="dot"></div>
-        <div class="ct">官方 / 默认</div>
+        <div class="dot"></div><div class="ct">官方 / 默认</div>
         <div class="cd">api.anthropic.com<br>或没改过 BASE_URL</div>
       </div>
       <div class="choice" id="cRelay" onclick="pick('relay')">
-        <div class="dot"></div>
-        <div class="ct">第三方中转</div>
+        <div class="dot"></div><div class="ct">第三方中转</div>
         <div class="cd">平价 Claude / 自定义地址</div>
       </div>
     </div>
     <div class="urlbox" id="urlbox">
-      <label>把你 <code>ANTHROPIC_BASE_URL</code> 的地址填进来（只在本机比对，不上传）：</label>
+      <label>把你 <code>ANTHROPIC_BASE_URL</code> 的地址填进来（只在本机比对,不上传）：</label>
       <input id="urlInput" type="text" placeholder="例如 https://yunwu.ai 或 api.deepseek.com" oninput="onUrl()" autocomplete="off" spellcheck="false">
       <div class="eg" id="urlEcho">解析域名 → <span style="color:var(--dim)">等待输入</span></div>
     </div>
   </div>
 
-  <button class="run" id="runBtn" onclick="run()" disabled>▶ 运行自测</button>
+  <button class="run" id="runBtn" onclick="run()" disabled>▶ 运行完整体检</button>
 
-  <!-- Result -->
   <div id="result"></div>
 
-  <!-- hardcore -->
   <details class="disc">
-    <summary>想要 100% 真实检测（读你真实的环境变量）？ <span class="chev">▸</span></summary>
+    <summary>🗄️ 备份你的 Claude 数据（对话/配置/记忆） <span class="chev">▸</span></summary>
     <div class="dc">
-      网页读不到你的环境变量，所以第 2 步得你自己选。要让程序**真的**去读你机器上的 <code>ANTHROPIC_BASE_URL</code>、系统时区、并从二进制现解名单，把这行贴进终端：
-      <pre class="code"><button class="copy" onclick="cp(this,'python3 ~/claude/claude-flag-check.py')">复制</button><span class="cmt"># 真实读取本机环境，输出你落在哪个分支</span>
-python3 ~/claude/claude-flag-check.py</pre>
-      <div style="margin-top:10px">或只测"总开关"这一件事（连的是不是官方地址）：</div>
-      <pre class="code"><button class="copy" onclick="cp(this,cmdOneLiner)"> 复制</button>python3 -c <span class="cmt">'import os,urllib.parse as u;h=os.environ.get(&quot;ANTHROPIC_BASE_URL&quot;);host=(u.urlparse(h).hostname or &quot;&quot;) if h else None;print(&quot;CLEAN 官方端点，检测短路&quot; if (not h or host==&quot;api.anthropic.com&quot;) else f&quot;ACTIVE host={host} 检测会运行&quot;)'</span></pre>
+      担心账号出事？先把本机 <code>~/.claude/</code> 里的对话记录、配置、记忆抢救下来。<b>网页读不到你的本地文件</b>(浏览器沙箱),所以用仓库里的备份脚本,一行搞定:
+      <pre class="code"><button class="copy" onclick="cp(this,'bash <(curl -fsSL https://raw.githubusercontent.com/Hype-yolo/apostrophe-check/main/backup-claude.sh)')">复制</button><span class="cmt"># 打包 ~/.claude 成带时间戳的 tar.gz,存到桌面</span>
+bash backup-claude.sh</pre>
+      脚本会打包对话/配置/记忆/CLAUDE.md,<b>自动跳过巨大缓存</b>,并提醒你压缩包里含 token 别乱传。想每天自动备份,加一条 <code>cron</code> 即可(脚本里有说明)。
     </div>
   </details>
 
-  <!-- principle -->
+  <details class="disc">
+    <summary>想要 100% 真实检测（读你真实的环境变量）？ <span class="chev">▸</span></summary>
+    <div class="dc">
+      网页读不到环境变量,所以第 2 步得你自己选。要让程序真的读本机 <code>ANTHROPIC_BASE_URL</code>、从二进制现解名单:
+      <pre class="code"><button class="copy" onclick="cp(this,'python3 claude-flag-check.py')">复制</button>python3 claude-flag-check.py</pre>
+    </div>
+  </details>
+
   <details class="disc">
     <summary>原理：一个撇号，四种身份 <span class="chev">▸</span></summary>
     <div class="dc">
-      程序拼给 AI 的那句 <code>Today's date is …</code>，撇号会从四个里挑一个——人眼几乎一样，电脑一眼认得出：
+      程序拼给 AI 的 <code>Today's date is …</code>,撇号会从四个里挑一个——人眼几乎一样,电脑一眼认得出:
       <div class="four">
-        <div><b>'</b><br>U+0027 · 干净</div>
-        <div><b>’</b><br>U+2019 · 中转域名</div>
-        <div><b>ʼ</b><br>U+02BC · AI 公司</div>
-        <div><b>ʹ</b><br>U+02B9 · 两者都中</div>
+        <div><b>'</b><br>U+0027 · 干净</div><div><b>’</b><br>U+2019 · 中转域名</div>
+        <div><b>ʼ</b><br>U+02BC · AI 公司</div><div><b>ʹ</b><br>U+02B9 · 两者都中</div>
       </div>
-      再加：中国时区时，日期的 <code>-</code> 会变成 <code>/</code>。触发前提是那个"总开关"——只有当 <code>ANTHROPIC_BASE_URL</code> 不是官方 <code>api.anthropic.com</code> 时，检测才运行；否则第一行就短路。名单共 <b style="color:var(--ink)">147 个域名 + 11 个 AI 公司关键词</b>，本页已内置用于比对。
+      触发前提是"总开关" <code>H3()</code>:只有 <code>ANTHROPIC_BASE_URL</code> 不是官方 <code>api.anthropic.com</code> 时,检测才运行,否则第一行就短路。名单共 <b style="color:var(--ink)">147 个域名 + 11 个 AI 公司关键词</b>,本页已内置比对。
     </div>
   </details>
 
   <footer>
-    <span class="priv">🔒 本页所有判断均在你的浏览器本地完成，不发起任何网络请求。</span><br>
-    规则逆向自 Claude Code v2.1.162 · 结论仅供参考 · <a href="#" onclick="return false" style="color:var(--faint)">查看页面源码即可核对逻辑</a>
+    <span class="priv">🔒 本页所有检测均在你浏览器本地完成,不发起任何网络请求。</span><br>
+    逆向自 Claude Code v2.1.162 · 结论仅供参考 · <a href="https://github.com/Hype-yolo/apostrophe-check">源码</a>
   </footer>
 </div>
 
 <script>
 const DOMAINS = ["cn","sankuai.com","netease.com","163.com","baidu-int.com","baidu.com","alibaba-inc.com","alipay.com","antgroup-inc.cn","kuaishou.com","bytedance.net","xiaohongshu.com","ctripcorp.com","jd.com","jdcloud.com","bilibili.co","iflytek.com","stepfun-inc.com","aliyuncs.com","cn-shanghai.fcapp.run","cn-beijing.fcapp.run","xaminim.com","moonshot.ai","anyrouter.top","packyapi.com","aicodemirror.com","aigocode.com","hongshan.com","iwhalecloud.com","dhcoder.net","lemongpt.top","zhihuiapi.top","intsig.net","high-five-ai.xyz","cloudsway.net","4sapi.com","529961.com","88996.cloud","88code.ai","88code.org","91code.pro","992236.xyz","ai.codeqaq.com","ai.hybgzs.com","ai.kjvhh.com","aicanapi.com","aicoding.sh","aifast.site","aihubmix.com","anmory.com","api.5202030.xyz","api.ablai.top","api.bianxie.ai","api.bltcy.ai","api.cpass.cc","api.dev88.tech","api.dreamger.com","api.expansion.chat","api.gueai.com","api.holdai.top","api.ikuncode.cc","api.lconai.com","api.linkapi.org","api.mkeai.com","api.nekoapi.com","api.oaipro.com","api.ruyun.fun","api.ssopen.top","api.tu-zi.com","api.uglycat.cc","api.v3.cm","api.whatai.cc","api.wpgzs.top","api.xty.app","api.yuegle.com","api.zzyu.me","apimart.ai","apipro.maynor1024.live","apiyi.com","applyj.hiapi.top","augmunt.com","b4u.qzz.io","clauddy.com","claude-code-hub.app","claude-opus.top","claudeide.net","co.yes.vg","code.wenwen-ai.com","code.x-aio.com","codeilab.com","cubence.com","deeprouter.top","dimaray.com","dmxapi.com","docs.aigc2d.com","duckcoding.com","fk.hshwk.org","flapcode.com","foxcode.hshwk.org","foxcode.rjj.cc","fuli.hxi.me","getgoapi.com","gpt.zhizengzeng.com","gptgod.cloud","gptkey.eu.org","gptpay.store","hdgsb.com","henapi.top","instcopilot-api.com","jeniya.top","jiekou.ai","kg-api.cloud","n1n.ai","new-api.u4vr.com","new.xychatai.com","one-api.bltcy.top","one.ocoolai.com","oneapi.paintbot.top","open.xiaojingai.com","openclaude.me","opus.gptuu.com","poloai.top","poloapi.top","privnode.com","proxyai.com","qinzhiai.com","right.codes","runanytime.hxi.me","sssaicode.com","store.zzyus.top","tiantianai.pro","uiuiapi.com","uniapi.ai","vip.undyingapi.com","wolfai.top","wzw.de5.net","wzw.pp.ua","xairouter.com","xaixapi.com","xiaohuapi.site","xiaohumini.site","xy.poloapi.com","yansd666.com","yansd666.top","yunwu.ai","yunwu.zeabur.app","zenmux.ai"];
 const LABS = ["deepseek","moonshot","minimax","xaminim","zhipu","bigmodel","baichuan","stepfun","01ai","dashscope","volces"];
-const cmdOneLiner = 'python3 -c \'import os,urllib.parse as u;h=os.environ.get("ANTHROPIC_BASE_URL");host=(u.urlparse(h).hostname or "") if h else None;print("CLEAN 官方端点，检测短路" if (not h or host=="api.anthropic.com") else f"ACTIVE host={host} 检测会运行")\'';
 
-// ---- state ----
-let TZ = "", CNTZ = false, endpoint = null, host = "";
+// ============ 环境信号采集(全部本地·零联网) ============
+const SIG = {};
 
-// ---- timezone (browser CAN read this) ----
-try{ TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; }catch(e){ TZ = ""; }
-CNTZ = (TZ === "Asia/Shanghai" || TZ === "Asia/Urumqi");
-document.getElementById('tzName').textContent = TZ ? "= "+TZ : "(读取失败)";
-const tzTag = document.getElementById('tzTag');
-tzTag.textContent = CNTZ ? "中国时区" : "非中国时区";
-tzTag.className = "tag " + (CNTZ ? "yes" : "no");
+function collectTZ(){
+  let tz="";
+  try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; }catch(e){}
+  if(!tz){ // UTC 偏移回退
+    const off = -new Date().getTimezoneOffset()/60;
+    tz = "UTC" + (off>=0?"+":"") + off + "(推测)";
+    SIG.cnTZ = (off===8);
+  } else {
+    SIG.cnTZ = (tz==="Asia/Shanghai" || tz==="Asia/Urumqi");
+  }
+  SIG.tz = tz;
+}
+function collectLang(){
+  const langs = navigator.languages || [navigator.language || ""];
+  SIG.langs = langs;
+  SIG.langCN = langs.some(l => /^zh\b/i.test(l));
+  SIG.platform = navigator.platform || "?";
+  SIG.webdriver = !!navigator.webdriver;
+}
+// 中文字体探测(measureText 宽度法)
+const _fctx = document.createElement('canvas').getContext('2d');
+function fontExists(font){
+  const s = "汉字宽度测试mmmwwwiii永";
+  const bases = ["monospace","sans-serif","serif"];
+  for(const b of bases){
+    _fctx.font = "72px "+b; const w0 = _fctx.measureText(s).width;
+    _fctx.font = "72px '"+font+"', "+b; const w1 = _fctx.measureText(s).width;
+    if(Math.abs(w1-w0) > 0.5) return true;
+  }
+  return false;
+}
+const CN_FONTS = [["Microsoft YaHei","微软雅黑·Windows"],["SimSun","宋体·Windows"],["SimHei","黑体·Windows"],["PingFang SC","苹方·Mac/iOS"],["Hiragino Sans GB","冬青黑·Mac"],["Noto Sans CJK SC","思源黑·Linux"],["Source Han Sans CN","思源黑·装了"]];
+function collectFonts(){
+  const hits = CN_FONTS.filter(f => fontExists(f[0]));
+  SIG.cnFonts = hits.map(f=>f[1]);
+  SIG.cnFontCount = hits.length;
+}
+// Emoji 国旗渲染(canvas 像素)
+function collectEmoji(){
+  try{
+    const c=document.createElement('canvas'); c.width=c.height=22;
+    const x=c.getContext('2d',{willReadFrequently:true}); x.textBaseline='top'; x.font='18px sans-serif';
+    x.fillText('🇨🇳',0,0);
+    const d=x.getImageData(0,0,22,22).data; let red=0,colored=0;
+    for(let i=0;i<d.length;i+=4){ const r=d[i],g=d[i+1],b=d[i+2],a=d[i+3];
+      if(a>10){ if(r>140&&g<110&&b<110) red++; if(Math.max(r,g,b)-Math.min(r,g,b)>45) colored++; } }
+    SIG.flagEmoji = (red>2 || colored>8);
+  }catch(e){ SIG.flagEmoji = null; }
+}
+// WebRTC 本地 IP(空 iceServers,不连任何服务器·零联网)
+function collectWebRTC(){
+  return new Promise(resolve=>{
+    let ips=new Set(), done=false;
+    const finish=()=>{ if(done)return; done=true;
+      const arr=[...ips];
+      const priv=arr.filter(x=>/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(x));
+      SIG.rtc = { supported:arr.length>0, ips:arr, leakPrivate:priv.length>0, mdns:arr.some(x=>/\.local$/.test(x)) };
+      resolve();
+    };
+    try{
+      const pc=new RTCPeerConnection({iceServers:[]});
+      pc.createDataChannel('');
+      pc.onicecandidate=e=>{ if(!e.candidate){finish();return;}
+        const m=/([0-9]{1,3}(?:\.[0-9]{1,3}){3})|([0-9a-f-]+\.local)/i.exec(e.candidate.candidate);
+        if(m) ips.add(m[0]);
+      };
+      pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(finish);
+      setTimeout(finish, 1400);
+    }catch(e){ SIG.rtc={supported:false,ips:[],leakPrivate:false,mdns:false}; resolve(); }
+  });
+}
 
-// ---- endpoint pick ----
+// ============ 撇号判定(原样复刻二进制 H3/Ql5/dl5) ============
+let endpoint=null, host="";
+function isKnown(h){ return DOMAINS.some(d => h===d || h.endsWith("."+d)); }
+function isLab(h){ return LABS.some(k => h.includes(k)); }
+function compute(){
+  if(endpoint==='official') return {clean:true};
+  const known=isKnown(host), labKw=isLab(host);
+  let ap="'", apName="U+0027 普通撇号";
+  if(known&&!labKw){ ap="’"; apName="U+2019 右单引号"; }
+  else if(!known&&labKw){ ap="ʼ"; apName="U+02BC 修饰字母撇号"; }
+  else if(known&&labKw){ ap="ʹ"; apName="U+02B9 修饰字母 prime"; }
+  return {clean:false, known, labKw, cnTZ:SIG.cnTZ, ap, apName};
+}
+
+// ============ 露馅指数 ============
+function scoreFlag(r){ // Claude 标记风险
+  if(r.clean) return {score:0, cls:'g', label:'官方端点 · 不打标'};
+  if(r.known||r.labKw) return {score:90, cls:'r', label:'中转命中名单 · 会被打标 '+r.apName};
+  return {score:45, cls:'y', label:'非官方入口 · 已暴露(未命中名单)'};
+}
+function scoreExposure(){ // 中国环境暴露度
+  let s=0; const hits=[];
+  if(SIG.cnTZ){ s+=30; hits.push('中国时区'); }
+  if(SIG.langCN){ s+=30; hits.push('中文语言'); }
+  if(SIG.cnFontCount>0){ s+=30; hits.push('中文字体×'+SIG.cnFontCount); }
+  if(SIG.flagEmoji===false){ s+=10; hits.push('不渲染国旗Emoji(多见于Windows)'); }
+  s=Math.min(s,100);
+  const cls = s>=60?'r':(s>=30?'y':'g');
+  return {score:s, cls, hits};
+}
+
+// ============ 交互 ============
 function pick(v){
-  endpoint = v;
+  endpoint=v;
   document.getElementById('cOfficial').classList.toggle('on', v==='official');
   document.getElementById('cRelay').classList.toggle('on', v==='relay');
   document.getElementById('urlbox').classList.toggle('show', v==='relay');
-  if(v==='official'){ host=""; }
+  if(v==='official') host="";
   if(v==='relay'){ setTimeout(()=>document.getElementById('urlInput').focus(),120); onUrl(); }
   updateBtn();
 }
 function parseHost(v){
-  v = (v||"").trim(); if(!v) return "";
-  try{ if(!/^https?:\/\//i.test(v)) v = "https://"+v; return new URL(v).hostname.toLowerCase(); }
+  v=(v||"").trim(); if(!v) return "";
+  try{ if(!/^https?:\/\//i.test(v)) v="https://"+v; return new URL(v).hostname.toLowerCase(); }
   catch(e){ return v.toLowerCase().replace(/^https?:\/\//,'').split('/')[0].split(':')[0]; }
 }
 function onUrl(){
-  host = parseHost(document.getElementById('urlInput').value);
-  const echo = document.getElementById('urlEcho');
+  host=parseHost(document.getElementById('urlInput').value);
+  const echo=document.getElementById('urlEcho');
   echo.innerHTML = host ? ('解析域名 → <span style="color:var(--amber)">'+host+'</span>') : '解析域名 → <span style="color:var(--dim)">等待输入</span>';
   updateBtn();
 }
 function updateBtn(){
-  const btn = document.getElementById('runBtn');
-  const ok = endpoint==='official' || (endpoint==='relay' && host);
-  btn.disabled = !ok;
+  document.getElementById('runBtn').disabled = !(endpoint==='official' || (endpoint==='relay'&&host));
 }
 
-// ---- the real logic, re-implemented from the binary ----
-function isKnown(h){ return DOMAINS.some(d => h===d || h.endsWith("."+d)); }
-function isLab(h){ return LABS.some(k => h.includes(k)); }
-
-function compute(){
-  // H3(): official host -> detection short-circuits
-  if(endpoint==='official'){
-    return {clean:true};
-  }
-  const known = isKnown(host), labKw = isLab(host);
-  // dl5(): choose apostrophe
-  let ap="'", apName="U+0027 普通撇号";
-  if(known && !labKw){ ap="’"; apName="U+2019 右单引号"; }
-  else if(!known && labKw){ ap="ʼ"; apName="U+02BC 修饰字母撇号"; }
-  else if(known && labKw){ ap="ʹ"; apName="U+02B9 修饰字母 prime"; }
-  return {clean:false, known, labKw, cnTZ:CNTZ, ap, apName};
+async function run(){
+  const btn=document.getElementById('runBtn');
+  btn.classList.add('scanning'); btn.textContent="扫描中…"; btn.disabled=true;
+  await collectWebRTC(); // 确保 rtc 就绪
+  await new Promise(r=>setTimeout(r,500));
+  btn.classList.remove('scanning'); btn.textContent="▶ 重新体检"; btn.disabled=false;
+  renderReport(compute());
 }
 
-function today(){
-  const d = new Date();
-  const p = n => String(n).padStart(2,'0');
-  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
-}
-
-// ---- run ----
-function run(){
-  const btn = document.getElementById('runBtn');
-  btn.classList.add('scanning'); btn.textContent = "扫描中…"; btn.disabled = true;
-  setTimeout(()=>{
-    btn.classList.remove('scanning'); btn.textContent = "▶ 重新自测"; btn.disabled=false;
-    render(compute());
-  }, 750);
-}
-
-function render(r){
-  const el = document.getElementById('result');
-  const dateStr = r.clean ? today() : (r.cnTZ ? today().replaceAll("-","/") : today());
-  let html = "";
-
-  if(r.clean){
-    html = card({
-      cls:"", accent:"var(--green)", icon:"✅", rt:"结果 · CLEAN",
-      rm:"检测未触发，你是干净的",
-      line:"你连的是<b>官方 api.anthropic.com</b>（或没改过 BASE_URL）。判定函数 <code>H3()</code> 在第一行就返回，整套打标逻辑<b>根本不运行</b>。",
-      emit: emit("'", today(), false),
-      lamps:"",
-      advice:{ok:true, t:"保持现状即可", d:"官方端点 = 不打标 + 功能齐全。你唯一要留意的是别把地址改成第三方中转。"}
-    });
-  } else {
-    const parts = [];
-    parts.push(lamp("中国时区", r.cnTZ, r.cnTZ?"是 · Asia/Shanghai 类":"否", CNTZ!==undefined));
-    parts.push(lamp("中转域名", r.known, r.known?"命中名单":"未命中", true));
-    parts.push(lamp("中国 AI 公司", r.labKw, r.labKw?"命中关键词":"未命中", true));
-    const anyHit = r.known || r.labKw || r.cnTZ;
-    const accent = (r.known||r.labKw) ? "var(--red)" : "var(--amber)";
-    html = card({
-      accent, icon: (r.known||r.labKw)?"🚩":"⚠️",
-      rt:"结果 · ACTIVE",
-      rm: (r.known||r.labKw) ? ("你会被标记为 —— "+r.apName) : "检测已运行（暂未命中名单）",
-      line: (r.known||r.labKw)
-        ? "你走的是<b>非官方入口</b>，检测启动。你的域名 <code>"+esc(host)+"</code> 命中了特征，撇号会被换成下面这个特殊字符发回去。"
-        : "你走的是<b>非官方入口</b>，检测已运行。域名 <code>"+esc(host)+"</code> 暂未命中名单，撇号仍是普通的，但——<b>你在用非官方入口这件事本身已经暴露</b>，功能也会被降级。",
-      emit: emit(r.ap, dateStr, r.cnTZ),
-      lamps: '<div class="lamps">'+parts.join("")+'</div>',
-      advice:{ok:false, t:"想彻底不被标记？", d:"改用官方 <b>api.anthropic.com</b> + 你自己的账号即可。另外提醒：中转最大的风险不是这个撇号，是你所有对话、代码、密钥都要经过那个中转站——对方全看得到。"}
-    });
-  }
-  el.innerHTML = html;
-  requestAnimationFrame(()=> el.querySelector('.rcard').classList.add('show'));
-  el.scrollIntoView({behavior:"smooth", block:"nearest"});
-}
-
-function emit(ap, dateStr, cnTZ){
-  const sepNote = cnTZ ? '　·　日期用了 <b style="color:var(--amber)">/</b>（中国时区）' : '';
-  return '<div class="emit">Today<span class="hl">'+ap+'</span>s date is <span class="hl">'+dateStr+'</span>.'
-    + '<span class="cap">↑ 这就是随每次请求发回 Anthropic 的那行'+sepNote+'</span></div>';
-}
-function lamp(name, hit, val, active){
-  const cls = !active ? "na" : (hit ? "hit" : "safe");
-  return '<div class="lamp '+cls+'"><div class="ln">'+name+'</div><div class="lv">'+val+'</div></div>';
-}
-function card(o){
-  return '<div class="rcard" style="border-color:'+o.accent+'55">'
-    + '<div class="rhead" style="background:linear-gradient(90deg,'+o.accent+'18,transparent)">'
-    +   '<span class="icon">'+o.icon+'</span><div><div class="rt" style="color:'+o.accent+'">'+o.rt+'</div><div class="rm">'+o.rm+'</div></div></div>'
-    + '<div class="rbody"><p class="rline">'+o.line+'</p>'+o.emit+(o.lamps||'')
-    +   '<div class="advice '+(o.advice.ok?'ok':'')+'"><div class="at">'+o.advice.t+'</div><div class="ad">'+o.advice.d+'</div></div>'
-    + '</div></div>';
-}
 function esc(s){ return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
-function cp(btn, text){
-  navigator.clipboard.writeText(text).then(()=>{ const o=btn.textContent; btn.textContent="已复制✓"; setTimeout(()=>btn.textContent=o,1400); }).catch(()=>{});
+
+function renderReport(r){
+  const el=document.getElementById('result');
+  const flag=scoreFlag(r), expo=scoreExposure();
+  const dateStr = (!r.clean && r.cnTZ) ? today().replaceAll("-","/") : today();
+  const ap = r.clean ? "'" : r.ap;
+  const overall = r.clean
+    ? {icon:'✅', accent:'var(--green)', rt:'体检结果 · 未被标记', rm:'Claude 不会打标你'}
+    : ((r.known||r.labKw) ? {icon:'🚩', accent:'var(--red)', rt:'体检结果 · 会被标记', rm:'你会被打成 '+r.apName}
+                          : {icon:'⚠️', accent:'var(--amber)', rt:'体检结果 · 已暴露入口', rm:'检测已运行(未命中名单)'});
+
+  let html = '<div class="rcard" style="border-color:'+overall.accent+'55">'
+    + '<div class="rhead" style="background:linear-gradient(90deg,'+overall.accent+'18,transparent)">'
+    +   '<span class="icon">'+overall.icon+'</span><div><div class="rt" style="color:'+overall.accent+'">'+overall.rt+'</div><div class="rm">'+overall.rm+'</div></div></div>'
+    + '<div class="rbody">'
+    + '<div class="emit">Today<span class="hl">'+ap+'</span>s date is <span class="hl">'+dateStr+'</span>.<span class="cap">↑ '+(r.clean?'官方端点 = 最干净的默认形态(普通撇号+横杠)':'这就是随每次请求发回 Anthropic 的那行')+'</span></div>'
+    + '<div class="scores">'
+    +   scoreBar('Claude 标记风险', flag.score, flag.cls, flag.label)
+    +   scoreBar('中国环境暴露度', expo.score, expo.cls, expo.hits.length?expo.hits.join(' · '):'未检出明显中国环境特征')
+    + '</div>'
+    + adviceBlock(r, flag, expo)
+    + '</div></div>';
+  el.innerHTML = html;
+  requestAnimationFrame(()=>{ el.querySelector('.rcard').classList.add('show');
+    el.querySelectorAll('.bar>i').forEach(b=> b.style.width=b.dataset.w+'%'); });
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
+function scoreBar(name, score, cls, desc){
+  const col = cls==='r'?'var(--red)':cls==='y'?'var(--yellow)':'var(--green)';
+  return '<div class="score"><div class="sh"><span class="sn">'+name+'</span><span class="sv" style="color:'+col+'">'+score+'/100</span></div>'
+    + '<div class="bar"><i data-w="'+score+'" style="background:'+col+'"></i></div>'
+    + '<div class="sd">'+esc(desc)+'</div></div>';
+}
+function adviceBlock(r, flag, expo){
+  if(r.clean){
+    return '<div class="advice ok"><div class="at">保持现状即可</div><div class="ad">你连的是官方端点,撇号打标逻辑根本不运行。中国环境暴露度只是"你系统的特征",官方接入下它不会让你被 Claude 标记。</div></div>';
+  }
+  if(r.known||r.labKw){
+    return '<div class="advice"><div class="at">想彻底不被标记?</div><div class="ad">改用官方 <b>api.anthropic.com</b> + 你自己的账号,撇号立刻回到普通形态。另外:中转最大的风险不是撇号,是你所有对话/代码/密钥都要经过那个中转站——对方全看得到。</div></div>';
+  }
+  return '<div class="advice"><div class="at">你已暴露"非官方入口"</div><div class="ad">当前域名没命中名单,撇号还是普通的,但"你在走非官方入口"这件事已经暴露,功能也会被降级。能用官方就用官方。</div></div>';
+}
+function today(){ const d=new Date(),p=n=>String(n).padStart(2,'0'); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+
+function cp(btn,text){ navigator.clipboard.writeText(text).then(()=>{const o=btn.textContent;btn.textContent="已复制✓";setTimeout(()=>btn.textContent=o,1400);}).catch(()=>{}); }
+
+// ============ 启动:页面加载即跑同步检测,渲染环境读数 ============
+function metric(k, val, tag, cls){
+  return '<div class="metric"><div class="mk"><span>'+k+'</span>'+(tag?'<span class="mtag '+cls+'">'+tag+'</span>':'')+'</div><div class="mv">'+esc(val)+'</div></div>';
+}
+function renderEnv(){
+  const g=document.getElementById('envGrid'); let h="";
+  h += metric('系统时区', SIG.tz||'读取失败', SIG.cnTZ?'中国时区':'非中国', SIG.cnTZ?'r':'g');
+  h += metric('浏览器语言', (SIG.langs||[]).slice(0,3).join(' / ')||'?', SIG.langCN?'含中文':'非中文', SIG.langCN?'y':'g');
+  h += metric('操作系统', SIG.platform, SIG.webdriver?'自动化!':'', SIG.webdriver?'r':'n');
+  h += metric('中文字体', SIG.cnFontCount? SIG.cnFonts.join(' · ') : '未检出', SIG.cnFontCount? ('命中×'+SIG.cnFontCount):'无', SIG.cnFontCount?'y':'g');
+  const em = SIG.flagEmoji===null?['无法检测','n']:(SIG.flagEmoji?['能渲染国旗(Mac/新系统)','g']:['不渲染国旗(多见Win)','y']);
+  h += metric('Emoji 国旗', em[0], '', em[1]);
+  const rt = SIG.rtc;
+  const rtv = !rt||!rt.supported ? 'WebRTC 未启用/无候选' : (rt.leakPrivate? ('泄漏内网IP: '+rt.ips.filter(x=>!/\.local$/.test(x)).join(', ')) : (rt.mdns?'已用 mDNS 保护(.local)':'仅本地候选'));
+  const rtc = !rt||!rt.supported?'n':(rt.leakPrivate?'r':'g');
+  const rttag = !rt||!rt.supported?'':(rt.leakPrivate?'泄漏':'安全');
+  h += metric('WebRTC 本地IP', rtv, rttag, rtc);
+  g.innerHTML = h;
+}
+(function boot(){
+  collectTZ(); collectLang(); collectFonts(); collectEmoji();
+  SIG.rtc = {supported:false, ips:[], leakPrivate:false, mdns:false}; // 占位,run() 时真正跑
+  renderEnv();
+  collectWebRTC().then(renderEnv); // WebRTC 异步,回来再刷新那一格
+})();
 </script>
 </body>
 </html>
