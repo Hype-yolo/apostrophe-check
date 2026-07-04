@@ -128,7 +128,24 @@
   .scanning{position:relative; overflow:hidden}
   .scanning::after{content:""; position:absolute; top:0; bottom:0; width:30%; left:-30%;
     background:linear-gradient(90deg,transparent,rgba(240,136,62,.25),transparent); animation:scan .7s linear}
-  @media(max-width:560px){ h1{font-size:29px} .choices,.grid{grid-template-columns:1fr} .wrap{padding:34px 16px 70px} }
+  .howto{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; opacity:0; animation:up .6s .3s forwards}
+  .howto .hstep{flex:1; min-width:158px; background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:12px 15px}
+  .howto .hn{font-family:var(--mono); font-size:11px; color:var(--amber); font-weight:700; letter-spacing:1.5px}
+  .howto .ht{font-size:14.5px; color:var(--ink); margin-top:4px; font-weight:700}
+  .howto .hd{font-size:12px; color:var(--dim); margin-top:2px; line-height:1.4}
+  .phint{font-size:13px; color:var(--dim); margin:-4px 0 15px; line-height:1.6}
+  .phint b{color:var(--ink)}
+  .fix{margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px}
+  .fix .fh{font-size:17px; font-weight:700; margin-bottom:5px}
+  .fix .fsub{font-size:13px; color:var(--dim); margin-bottom:15px; line-height:1.5}
+  .fixrow{display:flex; gap:14px; padding:11px 0; border-top:1px solid var(--line2)}
+  .fixrow:first-of-type{border-top:none; padding-top:2px}
+  .fixrow .fk{flex:none; width:94px; font-weight:700; font-size:13.5px; color:var(--amber)}
+  .fixrow .fv{font-size:13px; color:#C4CEDC; line-height:1.5}
+  .fixrow .fv b{color:#fff}
+  .fixnote{margin-top:15px; font-size:12.5px; color:#8792A6; border-top:1px dashed var(--line); padding-top:13px; line-height:1.6}
+  .fixnote b{color:var(--green)}
+  @media(max-width:560px){ h1{font-size:29px} .choices,.grid,.howto{grid-template-columns:1fr} .wrap{padding:34px 16px 70px} }
 </style>
 </head>
 <body>
@@ -142,15 +159,24 @@
     <span class="pill"><a href="https://github.com/Hype-yolo/apostrophe-check" style="color:var(--dim)">开源可审计 ↗</a></span>
   </div>
 
+  <!-- how to use -->
+  <div class="howto">
+    <div class="hstep"><div class="hn">STEP 1</div><div class="ht">看环境读数</div><div class="hd">打开就自动测好,不用点</div></div>
+    <div class="hstep"><div class="hn">STEP 2</div><div class="ht">选接入方式</div><div class="hd">官方 or 中转,看面板里的说明</div></div>
+    <div class="hstep"><div class="hn">STEP 3</div><div class="ht">点运行看结果</div><div class="hd">出结论 + 露馅指数 + 怎么改</div></div>
+  </div>
+
   <!-- Step 1: auto environment scan -->
   <div class="panel s1">
     <div class="step"><span class="num">1</span><h2>环境自动读数</h2><span class="hint">全部本地 · 零联网</span></div>
+    <p class="phint">这块<b>打开就自动测好了,你不用点任何东西</b>。它是你系统对外暴露的特征——出现 <b style="color:var(--yellow)">黄</b> / <b style="color:var(--red)">红</b> 就是可能让你露馅的地方(下方「怎么改」告诉你怎么修)。</p>
     <div class="grid" id="envGrid"><!-- filled by JS --></div>
   </div>
 
   <!-- Step 2: endpoint -->
   <div class="panel s2">
     <div class="step"><span class="num">2</span><h2>你的 Claude 接入方式</h2><span class="hint">需你确认 · 浏览器读不到</span></div>
+    <p class="phint">浏览器读不到你的设置,所以<b>这步要你自己选</b>。分不清?——没改过 <code>ANTHROPIC_BASE_URL</code>、用的是官网订阅,就选<b>官方</b>;用的是"平价 Claude / 国内直连"那类,就选<b>中转</b>并把它给你的网址填进去。</p>
     <div class="choices">
       <div class="choice" id="cOfficial" onclick="pick('official')">
         <div class="dot"></div><div class="ct">官方 / 默认</div>
@@ -171,6 +197,18 @@
   <button class="run" id="runBtn" onclick="run()" disabled>▶ 运行完整体检</button>
 
   <div id="result"></div>
+
+  <!-- 怎么改 -->
+  <div class="fix">
+    <div class="fh">🔧 测出红/黄?这么改,就不容易被封</div>
+    <div class="fsub">核心原则:把所有信号对齐成"同一个海外身份",别自相矛盾——风控抓的就是矛盾(比如美国 IP 配中国时区)。</div>
+    <div class="fixrow"><div class="fk">IP 出口</div><div class="fv">换<b>固定的海外住宅 / 独享 IP</b>;一个号绑一个稳定出口、别跳国家;<b>一个 IP 只登一个号</b>(多号同 IP = 关联封)</div></div>
+    <div class="fixrow"><div class="fk">DNS</div><div class="fv">开 <b>TUN / 全局模式</b>让 DNS 也走隧道,配 DoH,别用运营商 DNS 泄漏你在中国</div></div>
+    <div class="fixrow"><div class="fk">WebRTC</div><div class="fv">浏览器<b>关掉 WebRTC</b> 或装防泄漏扩展,确认不漏真实 / 内网 IP</div></div>
+    <div class="fixrow"><div class="fk">时区 / 语言</div><div class="fv">系统时区、浏览器语言<b>全部对齐出口 IP</b>(海外 IP → 当地时区 + en-US);一个号一套独立指纹环境别混用</div></div>
+    <div class="fixrow"><div class="fk">支付链路</div><div class="fv">用<b>与账号地区一致</b>的支付(海外卡 / PayPal / Apple / Google);订阅稳定,别频繁改支付、别退款</div></div>
+    <div class="fixnote">⚠️ 最狠的一招:能用 <b>官方账号 + 官方 api.anthropic.com</b> 就用——那样撇号标记逻辑根本不运行。多设备共享账号、把账号 / API 转卖,本身违反 ToS,是最大的封号源,改环境也救不了。</div>
+  </div>
 
   <details class="disc">
     <summary>🗄️ 备份你的 Claude 数据（对话/配置/记忆） <span class="chev">▸</span></summary>
