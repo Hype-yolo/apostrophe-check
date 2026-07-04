@@ -146,6 +146,9 @@
   .fixrow .fv b{color:#fff}
   .fixnote{margin-top:15px; font-size:12.5px; color:#8792A6; border-top:1px dashed var(--line); padding-top:13px; line-height:1.6}
   .fixnote b{color:var(--green)}
+  .fixcite{display:block; margin-top:14px; text-align:center; font-size:13px; color:var(--amber); background:rgba(240,136,62,.08); border:1px solid rgba(240,136,62,.28); border-radius:10px; padding:12px 14px; text-decoration:none; line-height:1.55}
+  .fixcite:hover{background:rgba(240,136,62,.15)}
+  .fixcite b{color:var(--ink)}
   .dc .use{margin:10px 0}
   .dc .use > div{display:flex; gap:9px; align-items:flex-start; margin:7px 0; font-size:13.5px; color:var(--dim); line-height:1.5}
   .dc .use .un{flex:none; width:19px; height:19px; border-radius:50%; background:rgba(240,136,62,.16); color:var(--amber); font-family:var(--mono); font-size:11px; font-weight:700; display:grid; place-items:center; margin-top:1px}
@@ -213,6 +216,7 @@
     <div class="fixrow"><div class="fk">时区 / 语言</div><div class="fv">系统时区、浏览器语言<b>全部对齐出口 IP</b>(海外 IP → 当地时区 + en-US);一个号一套独立指纹环境别混用</div></div>
     <div class="fixrow"><div class="fk">支付链路</div><div class="fv">用<b>与账号地区一致</b>的支付(海外卡 / PayPal / Apple / Google);订阅稳定,别频繁改支付、别退款</div></div>
     <div class="fixnote">⚠️ 最狠的一招:能用 <b>官方账号 + 官方 api.anthropic.com</b> 就用——那样撇号标记逻辑根本不运行。多设备共享账号、把账号 / API 转卖,本身违反 ToS,是最大的封号源,改环境也救不了。</div>
+    <a class="fixcite" href="https://x.com/Hypewangyolo/status/2073440851653750924" target="_blank" rel="noopener">📖 想要完整打法(静态住宅 ISP + 海外 VPS 链式代理)?看原文教程 → <b>《零门槛 Claude Code 最稳防封号指南》</b></a>
   </div>
 
   <details class="disc">
