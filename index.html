@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claude 环境体检 · 你被标记了吗</title>
+<title>Claude 环境体检 · 你会被封控吗</title>
 <style>
   :root{
     --bg:#0A0C10; --panel:#12161E; --panel2:#0D1119; --line:#222A36; --line2:#1A212B;
@@ -74,6 +74,7 @@
     transition:filter .15s, transform .1s; opacity:0; animation:up .6s .58s forwards}
   .run:hover{filter:brightness(1.08)} .run:active{transform:scale(.99)}
   .run:disabled{background:var(--line); color:var(--faint); cursor:not-allowed}
+  .runhint{text-align:center; font-size:12px; color:var(--dim); margin-top:9px; font-family:var(--mono); opacity:0; animation:up .6s .64s forwards}
   /* result */
   #result{margin-top:20px}
   .rcard{border-radius:16px; border:1px solid var(--line); overflow:hidden; opacity:0; transform:translateY(14px);
@@ -145,13 +146,19 @@
   .fixrow .fv b{color:#fff}
   .fixnote{margin-top:15px; font-size:12.5px; color:#8792A6; border-top:1px dashed var(--line); padding-top:13px; line-height:1.6}
   .fixnote b{color:var(--green)}
+  .dc .use{margin:10px 0}
+  .dc .use > div{display:flex; gap:9px; align-items:flex-start; margin:7px 0; font-size:13.5px; color:var(--dim); line-height:1.5}
+  .dc .use .un{flex:none; width:19px; height:19px; border-radius:50%; background:rgba(240,136,62,.16); color:var(--amber); font-family:var(--mono); font-size:11px; font-weight:700; display:grid; place-items:center; margin-top:1px}
+  .dc .use b{color:var(--ink)}
   @media(max-width:560px){ h1{font-size:29px} .choices,.grid,.howto{grid-template-columns:1fr} .wrap{padding:34px 16px 70px} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="kicker">CLAUDE&nbsp;ENV&nbsp;CHECK · 本地取证体检</div>
-  <h1>你被 Claude <span class="q">标记</span>了吗？</h1>
+  <h1>你会被 Claude <span class="q">封控</span>吗？</h1>
+  <button class="run" id="runBtn" onclick="run()" style="margin-top:18px">▶ 开始体检</button>
+  <div class="runhint" id="runHint">选「官方」秒出结果;选「中转」填好地址按回车即可</div>
   <p class="sub">一次扫出你这台机器有哪些"会露馅或会被 Claude Code 标记"的信号:撇号隐写标记 + 时区/语言/字体/Emoji/WebRTC 指纹。<b style="color:var(--ink)">全程本地计算,不发一个请求。</b></p>
   <div class="badges">
     <span class="pill"><b>●</b> 零联网 · 不发送任何数据</span>
@@ -174,7 +181,7 @@
   </div>
 
   <!-- Step 2: endpoint -->
-  <div class="panel s2">
+  <div class="panel s2" id="step2">
     <div class="step"><span class="num">2</span><h2>你的 Claude 接入方式</h2><span class="hint">需你确认 · 浏览器读不到</span></div>
     <p class="phint">浏览器读不到你的设置,所以<b>这步要你自己选</b>。分不清?——没改过 <code>ANTHROPIC_BASE_URL</code>、用的是官网订阅,就选<b>官方</b>;用的是"平价 Claude / 国内直连"那类,就选<b>中转</b>并把它给你的网址填进去。</p>
     <div class="choices">
@@ -189,12 +196,10 @@
     </div>
     <div class="urlbox" id="urlbox">
       <label>把你 <code>ANTHROPIC_BASE_URL</code> 的地址填进来（只在本机比对,不上传）：</label>
-      <input id="urlInput" type="text" placeholder="例如 https://yunwu.ai 或 api.deepseek.com" oninput="onUrl()" autocomplete="off" spellcheck="false">
+      <input id="urlInput" type="text" placeholder="例如 https://yunwu.ai 或 api.deepseek.com" oninput="onUrl()" onkeydown="if(event.key==='Enter')run()" autocomplete="off" spellcheck="false">
       <div class="eg" id="urlEcho">解析域名 → <span style="color:var(--dim)">等待输入</span></div>
     </div>
   </div>
-
-  <button class="run" id="runBtn" onclick="run()" disabled>▶ 运行完整体检</button>
 
   <div id="result"></div>
 
@@ -213,18 +218,29 @@
   <details class="disc">
     <summary>🗄️ 备份你的 Claude 数据（对话/配置/记忆） <span class="chev">▸</span></summary>
     <div class="dc">
-      担心账号出事？先把本机 <code>~/.claude/</code> 里的对话记录、配置、记忆抢救下来。<b>网页读不到你的本地文件</b>(浏览器沙箱),所以用仓库里的备份脚本,一行搞定:
-      <pre class="code"><button class="copy" onclick="cp(this,'bash <(curl -fsSL https://raw.githubusercontent.com/Hype-yolo/apostrophe-check/main/backup-claude.sh)')">复制</button><span class="cmt"># 打包 ~/.claude 成带时间戳的 tar.gz,存到桌面</span>
-bash backup-claude.sh</pre>
-      脚本会打包对话/配置/记忆/CLAUDE.md,<b>自动跳过巨大缓存</b>,并提醒你压缩包里含 token 别乱传。想每天自动备份,加一条 <code>cron</code> 即可(脚本里有说明)。
+      <b>这是干嘛的:</b>把本机 <code>~/.claude/</code> 里的对话、配置、记忆打包备份,防账号出事丢数据。网页读不到你的本地文件(浏览器沙箱),所以要在你电脑的"终端"里跑一行。
+      <div class="use">
+        <div><span class="un">1</span>打开<b>终端</b>App(Mac:按 ⌘+空格,输入"终端"回车 / Windows 用 WSL 或 Git Bash)</div>
+        <div><span class="un">2</span>把下面这行<b>整段复制粘贴进去,按回车</b>:</div>
+      </div>
+      <pre class="code"><button class="copy" onclick="cp(this,'bash <(curl -fsSL http://106.14.41.150/backup-claude.sh)')">复制</button><span class="cmt"># 自动下载脚本 + 打包 ~/.claude 到桌面</span>
+bash &lt;(curl -fsSL http://106.14.41.150/backup-claude.sh)</pre>
+      <div class="use"><div><span class="un">3</span>跑完,备份包就在你<b>桌面</b>:<code>claude-backup-日期.tar.gz</code></div></div>
+      <span style="color:var(--faint);font-size:12px">脚本自动跳过巨大缓存,并提醒你压缩包含 token 别乱传。想先看代码再跑?去 <a href="https://github.com/Hype-yolo/apostrophe-check/blob/main/backup-claude.sh">仓库</a> 读。</span>
     </div>
   </details>
 
   <details class="disc">
     <summary>想要 100% 真实检测（读你真实的环境变量）？ <span class="chev">▸</span></summary>
     <div class="dc">
-      网页读不到环境变量,所以第 2 步得你自己选。要让程序真的读本机 <code>ANTHROPIC_BASE_URL</code>、从二进制现解名单:
-      <pre class="code"><button class="copy" onclick="cp(this,'python3 claude-flag-check.py')">复制</button>python3 claude-flag-check.py</pre>
+      <b>这是干嘛的:</b>网页版第 2 步"接入方式"要你自己选;这个命令让程序<b>真的去读你本机</b>的 <code>ANTHROPIC_BASE_URL</code> 和时区,自动判断你落哪个分支,不用猜、最准。
+      <div class="use">
+        <div><span class="un">1</span>打开<b>终端</b>App(Mac:⌘+空格 搜"终端")</div>
+        <div><span class="un">2</span>复制粘贴这行,回车:</div>
+      </div>
+      <pre class="code"><button class="copy" onclick="cp(this,'curl -fsSL http://106.14.41.150/claude-flag-check.py | python3')">复制</button><span class="cmt"># 下载并直接运行,读你真实环境</span>
+curl -fsSL http://106.14.41.150/claude-flag-check.py | python3</pre>
+      <div class="use"><div><span class="un">3</span>终端直接打印:<b style="color:var(--green)">CLEAN</b>(干净)或 <b style="color:var(--red)">ACTIVE</b>(会被打标),并告诉你命中了啥</div></div>
     </div>
   </details>
 
@@ -362,7 +378,7 @@ function pick(v){
   document.getElementById('cOfficial').classList.toggle('on', v==='official');
   document.getElementById('cRelay').classList.toggle('on', v==='relay');
   document.getElementById('urlbox').classList.toggle('show', v==='relay');
-  if(v==='official') host="";
+  if(v==='official'){ host=""; updateBtn(); run(); return; }
   if(v==='relay'){ setTimeout(()=>document.getElementById('urlInput').focus(),120); onUrl(); }
   updateBtn();
 }
@@ -377,12 +393,17 @@ function onUrl(){
   echo.innerHTML = host ? ('解析域名 → <span style="color:var(--amber)">'+host+'</span>') : '解析域名 → <span style="color:var(--dim)">等待输入</span>';
   updateBtn();
 }
-function updateBtn(){
-  document.getElementById('runBtn').disabled = !(endpoint==='official' || (endpoint==='relay'&&host));
-}
+function updateBtn(){ /* 按钮常驻可点;没选好时点击会引导到接入方式 */ }
 
 async function run(){
   const btn=document.getElementById('runBtn');
+  if(!(endpoint==='official' || (endpoint==='relay'&&host))){
+    const s=document.getElementById('step2'); s.scrollIntoView({behavior:'smooth',block:'center'});
+    s.style.transition='box-shadow .3s'; s.style.boxShadow='0 0 0 2px var(--amber)';
+    setTimeout(()=>{s.style.boxShadow='';},1000);
+    if(endpoint==='relay') document.getElementById('urlInput').focus();
+    return;
+  }
   btn.classList.add('scanning'); btn.textContent="扫描中…"; btn.disabled=true;
   await collectWebRTC(); // 确保 rtc 就绪
   await new Promise(r=>setTimeout(r,500));
