@@ -227,8 +227,8 @@
         <div><span class="un">1</span>打开<b>终端</b>App(Mac:按 ⌘+空格,输入"终端"回车 / Windows 用 WSL 或 Git Bash)</div>
         <div><span class="un">2</span>把下面这行<b>整段复制粘贴进去,按回车</b>:</div>
       </div>
-      <pre class="code"><button class="copy" onclick="cp(this,'bash <(curl -fsSL http://106.14.41.150/backup-claude.sh)')">复制</button><span class="cmt"># 自动下载脚本 + 打包 ~/.claude 到桌面</span>
-bash &lt;(curl -fsSL http://106.14.41.150/backup-claude.sh)</pre>
+      <pre class="code"><button class="copy" onclick="cp(this,'bash <(curl -fsSL https://raw.githubusercontent.com/Hype-yolo/apostrophe-check/main/backup-claude.sh)')">复制</button><span class="cmt"># 自动下载脚本 + 打包 ~/.claude 到桌面</span>
+bash &lt;(curl -fsSL https://raw.githubusercontent.com/Hype-yolo/apostrophe-check/main/backup-claude.sh)</pre>
       <div class="use"><div><span class="un">3</span>跑完,备份包就在你<b>桌面</b>:<code>claude-backup-日期.tar.gz</code></div></div>
       <span style="color:var(--faint);font-size:12px">脚本自动跳过巨大缓存,并提醒你压缩包含 token 别乱传。想先看代码再跑?去 <a href="https://github.com/Hype-yolo/apostrophe-check/blob/main/backup-claude.sh">仓库</a> 读。</span>
     </div>
@@ -242,8 +242,8 @@ bash &lt;(curl -fsSL http://106.14.41.150/backup-claude.sh)</pre>
         <div><span class="un">1</span>打开<b>终端</b>App(Mac:⌘+空格 搜"终端")</div>
         <div><span class="un">2</span>复制粘贴这行,回车:</div>
       </div>
-      <pre class="code"><button class="copy" onclick="cp(this,'curl -fsSL http://106.14.41.150/claude-flag-check.py | python3')">复制</button><span class="cmt"># 下载并直接运行,读你真实环境</span>
-curl -fsSL http://106.14.41.150/claude-flag-check.py | python3</pre>
+      <pre class="code"><button class="copy" onclick="cp(this,'curl -fsSL https://raw.githubusercontent.com/Hype-yolo/apostrophe-check/main/claude-flag-check.py | python3')">复制</button><span class="cmt"># 下载并直接运行,读你真实环境</span>
+curl -fsSL https://raw.githubusercontent.com/Hype-yolo/apostrophe-check/main/claude-flag-check.py | python3</pre>
       <div class="use"><div><span class="un">3</span>终端直接打印:<b style="color:var(--green)">CLEAN</b>(干净)或 <b style="color:var(--red)">ACTIVE</b>(会被打标),并告诉你命中了啥</div></div>
     </div>
   </details>
